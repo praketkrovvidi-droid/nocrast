@@ -1,0 +1,149 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks - Nocrast</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <!-- Navbar -->
+<!-- navbar.html -->
+<nav style="background:#333; color:white; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+  <div>
+    <a href="/" style="color:white; margin-right:15px; text-decoration:none;">Home</a>
+    <a href="/tasks/" style="color:white; margin-right:15px; text-decoration:none;">Tasks</a>
+    <a href="/calendar/" style="color:white; margin-right:15px; text-decoration:none;">Calendar</a>
+    <a href="/reminders/" style="color:white; text-decoration:none;">Reminders</a>
+  </div>
+  <div>
+    {% if user.is_authenticated %}
+      <span>Hi, {{ user.username }}</span>
+      <<form method="post" action="{% url 'logout' %}" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" style="background:none; border:none; color:white; cursor:pointer;">Logout</button>
+</form>
+
+    {% else %}
+      <a href="{% url 'login' %}" style="color:white; margin-right:15px; text-decoration:none;">Login</a>
+      <a href="{% url 'signup' %}" style="color:white; text-decoration:none;">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+
+
+  <!-- Content -->
+  <main class="flex-grow flex justify-center items-start py-10">
+    <div class="bg-white shadow-lg rounded-2xl p-8 w-full max-w-2xl">
+      <h1 class="text-3xl font-bold text-center text-blue-600 mb-6">Your Tasks</h1>
+
+      <!-- Add Task Form -->
+      <form method="POST" action="{% url 'add_task' %}" class="flex gap-3 mb-6">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Enter a new task..."
+               class="flex-grow px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+        <button type="submit"
+                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+          Add
+        </button>
+      </form>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-200 rounded-full h-4 mb-6">
+        <div id="progress-bar" class="bg-blue-500 h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Task List -->
+      <ul id="task-list" class="space-y-3">
+        {% for task in tasks %}
+        <li class="flex items-center justify-between bg-gray-50 px-4 py-3 rounded-lg shadow-sm">
+          <label class="flex items-center gap-3 flex-grow">
+            <input type="checkbox" class="task-checkbox w-5 h-5 text-green-600"
+                   data-task-id="{{ task.id }}" {% if task.completed %}checked{% endif %}>
+            <span class="task-title {% if task.completed %}line-through text-gray-400{% endif %}">
+              {{ task.title }}
+            </span>
+          </label>
+          <!-- Delete Button -->
+          <form method="POST" action="{% url 'delete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit" class="text-red-500 hover:text-red-700 ml-3">❌</button>
+          </form>
+        </li>
+        {% empty %}
+        <p class="text-gray-500 text-center">No tasks yet. Add one above!</p>
+        {% endfor %}
+      </ul>
+    </div>
+  </main>
+
+  <!-- Encouraging Popup -->
+  <div id="popup"
+       class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl p-6 text-center shadow-lg">
+      <h2 class="text-2xl font-bold text-green-600 mb-4">🎉 Great Job!</h2>
+      <p class="text-gray-700">You’ve completed all your tasks for today!</p>
+      <button onclick="document.getElementById('popup').classList.add('hidden')"
+              class="mt-4 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-200 py-4 text-center text-gray-600 mt-10">
+    &copy; 2025 Nocrast. All rights reserved.
+  </footer>
+
+  <script>
+    function updateProgress() {
+      const checkboxes = document.querySelectorAll('.task-checkbox');
+      const total = checkboxes.length;
+      const completed = Array.from(checkboxes).filter(cb => cb.checked).length;
+
+      const progressBar = document.getElementById('progress-bar');
+      const percent = total > 0 ? (completed / total) * 100 : 0;
+      progressBar.style.width = percent + "%";
+
+      if (total > 0 && completed === total) {
+        document.getElementById('popup').classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const checkboxes = document.querySelectorAll('.task-checkbox');
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+          const taskId = cb.dataset.taskId;
+          const completed = cb.checked;
+
+          const title = cb.closest("label").querySelector(".task-title");
+          if (completed) {
+            title.classList.add("line-through", "text-gray-400");
+          } else {
+            title.classList.remove("line-through", "text-gray-400");
+          }
+
+          fetch(`/tasks/update/${taskId}/`, {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": "{{ csrf_token }}",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ completed })
+          });
+
+          updateProgress();
+        });
+      });
+
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

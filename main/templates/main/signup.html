@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up | Nocrast</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background: #4CAF50;
+            padding: 15px;
+            text-align: center;
+        }
+        .navbar h1 {
+            margin: 0;
+            font-size: 24px;
+            color: white;
+        }
+        .container {
+            max-width: 400px;
+            margin: 60px auto;
+            padding: 25px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        form p {
+            margin: 12px 0;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .alt-link {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .alt-link a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+        .alt-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Nocrast</h1>
+        <!-- Navbar -->
+<nav style="background:#333; color:white; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+  <div>
+    <a href="/" style="color:white; margin-right:15px; text-decoration:none;">Home</a>
+    <a href="/tasks/" style="color:white; margin-right:15px; text-decoration:none;">Tasks</a>
+    <a href="/calendar/" style="color:white; margin-right:15px; text-decoration:none;">Calendar</a>
+    <a href="/reminders/" style="color:white; text-decoration:none;">Reminders</a>
+  </div>
+  <div>
+    {% if user.is_authenticated %}
+      <span>Hi, {{ user.username }}</span>
+      <a href="{% url 'logout' %}" style="color:white; margin-left:15px; text-decoration:none;">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}" style="color:white; margin-right:15px; text-decoration:none;">Login</a>
+      <a href="{% url 'signup' %}" style="color:white; text-decoration:none;">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+    </div>
+    <div class="container">
+        <h2>Create an Account</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Sign Up</button>
+        </form>
+        <div class="alt-link">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>.
+        </div>
+    </div>
+</body>
+</html>

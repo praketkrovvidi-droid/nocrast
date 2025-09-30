@@ -1,0 +1,77 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nocrast - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-indigo-600">Nocrast</h1>
+            <p class="text-gray-500 italic">Productivity made simple</p>
+        </div>
+        <!-- Navbar -->
+         
+<!-- navbar.html -->
+<nav style="background:#333; color:white; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+  <div>
+    <a href="/" style="color:white; margin-right:15px; text-decoration:none;">Home</a>
+    <a href="/tasks/" style="color:white; margin-right:15px; text-decoration:none;">Tasks</a>
+    <a href="/calendar/" style="color:white; margin-right:15px; text-decoration:none;">Calendar</a>
+    <a href="/reminders/" style="color:white; text-decoration:none;">Reminders</a>
+  </div>
+  <div>
+    {% if user.is_authenticated %}
+      <span>Hi, {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" style="background:none; border:none; color:white; cursor:pointer;">Logout</button>
+</form>
+
+    {% else %}
+      <a href="{% url 'login' %}" style="color:white; margin-right:15px; text-decoration:none;">Login</a>
+      <a href="{% url 'signup' %}" style="color:white; text-decoration:none;">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+
+
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="flex flex-col items-center justify-center text-center mt-20">
+        <h2 class="text-4xl font-bold text-gray-800 mb-4">Welcome to Nocrast</h2>
+        <p class="text-lg text-gray-600 mb-10">Stay on top of your tasks, manage your time, and never miss a reminder.</p>
+        
+        <!-- Buttons -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-3/4 max-w-2xl">
+            <a href="{% url 'tasks' %}" class="bg-indigo-600 text-white py-6 rounded-2xl shadow-md hover:bg-indigo-700 transition transform hover:scale-105">
+                <span class="text-xl font-semibold">Tasks</span>
+                <p class="text-sm mt-1">Create and manage your to-do lists</p>
+            </a>
+            
+            <a href="{% url 'calendar' %}" class="bg-green-600 text-white py-6 rounded-2xl shadow-md hover:bg-green-700 transition transform hover:scale-105">
+                <span class="text-xl font-semibold">Calendar</span>
+                <p class="text-sm mt-1">Organize your schedule</p>
+            </a>
+            
+            <a href="{% url 'reminders' %}" class="bg-pink-600 text-white py-6 rounded-2xl shadow-md hover:bg-pink-700 transition transform hover:scale-105">
+                <span class="text-xl font-semibold">Reminders</span>
+                <p class="text-sm mt-1">Never miss important tasks</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-20 py-6 bg-white shadow-inner text-center text-gray-500">
+        <p>© 2025 Nocrast. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+
